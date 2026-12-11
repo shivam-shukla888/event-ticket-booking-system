@@ -221,13 +221,15 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
 
 ## Verified Test & Coverage Report
 
-- **TypeScript (`npm run typecheck`)**: **PASS** (backend `tsc -p tsconfig.json --noEmit` and frontend `tsc -b --noEmit`).
-- **Production Builds (`npm run build`)**: **PASS** (backend Prisma Client generation + `tsc`, frontend `tsc -b && vite build`).
+- **`npm run db:generate`**: **PASS** (Prisma Client generated cleanly).
+- **`npm run typecheck`**: **PASS** (backend `tsc -p tsconfig.json --noEmit` and frontend `tsc -b --noEmit`).
+- **`npm run build`**: **PASS** (backend Prisma Client generation + `tsc`, frontend `tsc -b && vite build`).
 - **Backend Unit & HTTP API Suite (`npm run test:backend:unit`)**: **PASS** — 6 test suites passed, 46 tests passed.
   - Coverage (`backend/src` excluding `server.ts`, `config/prisma.ts`, `repositories/prisma-repositories.ts`): **95.01% Statements**, **84.46% Branches**, **96.92% Functions**, **94.88% Lines** (`AuthService`: 100%, `EventService`: 100%, `BookingService`: 88.13%).
 - **Frontend Test & Coverage Suite (`npm run test:coverage --workspace frontend`)**: **PASS** — 2 test files passed, 15 tests passed.
   - Coverage (`v8`): **84.47% Statements**, **76.49% Branches**, **74.22% Functions**, **84.47% Lines**.
-- **PostgreSQL 16 Migrations & Concurrency Suite (`GitHub Actions CI`)**: **PASS** — `.github/workflows/ci.yml` executes `npm run db:generate`, `npm run db:migrate`, `npm run typecheck`, `npm test` (including `tests/integration/booking-concurrency.test.ts`), and `npm run build` against a live `postgres:16` container.
+- **Local `npm run db:migrate` & `npm test` (PostgreSQL Concurrency Suite)**: **BLOCKED on local Windows host** (Docker is unavailable and local PostgreSQL 17 failed authentication for `event_app`).
+- **PostgreSQL 16 Migrations & Full `npm test` (`GitHub Actions CI`)**: **PASS** — `.github/workflows/ci.yml` executes `npm run db:generate`, `npm run db:migrate`, `npm run typecheck`, `npm test` (including `tests/integration/booking-concurrency.test.ts`), and `npm run build` against a live `postgres:16` service container.
 
 ## Screenshots
 

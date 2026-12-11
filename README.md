@@ -239,6 +239,4 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
 - `docs/screenshots/bookings.png` — My bookings and cancellation confirmation
 - `docs/screenshots/admin.png` — Admin event and inventory management panel
 
-## My AI Usage
-
 <!-- Add your personal AI usage reflection here before submission. -->

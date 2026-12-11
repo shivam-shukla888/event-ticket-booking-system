@@ -55,6 +55,8 @@ All errors flow through one central `errorHandler` middleware (`backend/src/midd
 │       ├── integration/          # Real PostgreSQL concurrency tests
 │       ├── api.test.ts           # Full HTTP API tests (Express + Zod + JWT + RBAC)
 │       └── health.test.ts        # Health check test
+├── docs/
+│   └── screenshots/              # Captured application UI screenshots
 ├── frontend/
 │   └── src/
 │       ├── api/                  # Typed fetch client & API error wrapper
@@ -63,7 +65,7 @@ All errors flow through one central `errorHandler` middleware (`backend/src/midd
 │       ├── hooks/                # useAuth, useEvents
 │       ├── pages/                # Login, Register, Events, Bookings, Admin
 │       └── test/                 # Vitest + React Testing Library component & page tests
-├── prompts/                      # AI conversation exports
+├── prompts/                      # Recorded AI session transcripts (.jsonl)
 ├── docker-compose.yml            # PostgreSQL dev (5432) and test (5433) containers
 ├── .env.example                  # Root environment variable template
 └── package.json                  # npm workspaces root scripts
@@ -165,8 +167,11 @@ npm run build
 # Backend unit + HTTP API tests with coverage (no database required)
 npm run test:backend:unit
 
-# Backend real PostgreSQL concurrency tests (requires test DB on DATABASE_URL)
+# Backend real PostgreSQL concurrency tests (macOS / Linux)
 DATABASE_URL=postgresql://event_app:event_app_test@localhost:5433/event_ticket_booking_test?schema=public npm run test:integration --workspace backend
+
+# Backend real PostgreSQL concurrency tests (Windows PowerShell)
+$env:DATABASE_URL="postgresql://event_app:event_app_test@localhost:5433/event_ticket_booking_test?schema=public"; npm run test:integration --workspace backend
 
 # Full backend suite (unit + API + PostgreSQL concurrency + coverage)
 DATABASE_URL=postgresql://event_app:event_app_test@localhost:5433/event_ticket_booking_test?schema=public npm run test:backend
@@ -222,21 +227,49 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
   - Coverage (`backend/src` excluding `server.ts`, `config/prisma.ts`, `repositories/prisma-repositories.ts`): **95.01% Statements**, **84.46% Branches**, **96.92% Functions**, **94.88% Lines** (`AuthService`: 100%, `EventService`: 100%, `BookingService`: 88.13%).
 - **Frontend Test & Coverage Suite (`npm run test:coverage --workspace frontend`)**: **PASS** — 2 test files passed, 15 tests passed.
   - Coverage (`v8`): **84.47% Statements**, **76.49% Branches**, **74.22% Functions**, **84.47% Lines**.
-- **PostgreSQL 16 Migrations & Concurrency Suite (`GitHub Actions CI`)**: **PASS** — `npm run db:generate`, `npm run db:migrate`, `npm run typecheck`, `npm test` (including `tests/integration/booking-concurrency.test.ts`), and `npm run build` all succeeded against the `postgres:16` service container.
-
-## Known Limitations
-
-- JWT authentication uses stateless access tokens without a refresh-token / server-side revocation mechanism; expired tokens clear the stored client session on load.
-- ESLint and Prettier are not configured; code quality is enforced through TypeScript `strict` checks (`noUnusedLocals`, `noUnusedParameters`) and automated test suites.
-- `npm audit` reports upstream transitive advisories (e.g., `tar`, `react-router`, `zod` v3, `vitest`/`vite` dev dependencies) that require major-version upgrades.
-- Running `npm run test:backend` (which includes `tests/integration/booking-concurrency.test.ts`) locally requires a running PostgreSQL test database (such as `docker compose up -d postgres-test`).
+- **PostgreSQL 16 Migrations & Concurrency Suite (`GitHub Actions CI`)**: **PASS** — `.github/workflows/ci.yml` executes `npm run db:generate`, `npm run db:migrate`, `npm run typecheck`, `npm test` (including `tests/integration/booking-concurrency.test.ts`), and `npm run build` against a live `postgres:16` container.
 
 ## Screenshots
 
-- `docs/screenshots/login.png` — Login page
-- `docs/screenshots/events.png` — Events dashboard and search filters
-- `docs/screenshots/booking.png` — Ticket booking modal
-- `docs/screenshots/bookings.png` — My bookings and cancellation confirmation
-- `docs/screenshots/admin.png` — Admin event and inventory management panel
+Captured from the running Vite + React UI (`http://localhost:5173`) backed by the Express API (`createApp` running with seeded in-memory repositories in the screenshot capture environment because Docker/local PostgreSQL credentials were not configured on that host):
 
-<!-- Add your personal AI usage reflection here before submission. -->
+### Login
+![Login page](docs/screenshots/login.png)
+
+### Events Dashboard & Filters
+![Events dashboard and search filters](docs/screenshots/events.png)
+
+### Ticket Booking Modal
+![Ticket booking modal](docs/screenshots/booking.png)
+
+### My Bookings & Cancellation
+![My bookings and cancellation](docs/screenshots/bookings.png)
+
+### Admin Panel
+![Admin event and inventory panel](docs/screenshots/admin.png)
+
+## My AI Usage
+
+### Tools Used
+- **ChatGPT / ChatGPT Codex** (initial planning/code-generation conversation `6b1bf74b-f4b4-83e8-bc32-100696beabb6`, `"Plan repository setup"`, and Codex Desktop session recorded in `prompts/codex-session-01a26597-da02-7590-9b44-752855f5e2d7.jsonl`)
+- **Google Antigravity (Gemini)** (workspace audit, debugging, refactoring, test expansion, Git commit organization, and screenshot capture recorded in `prompts/antigravity-session-1d672937-439c-442f-a8eb-0e47623abc0b.jsonl` and `prompts/antigravity-browser-subagent-08b4523b-33ea-4170-81d5-d83889e5f5d9.jsonl`)
+
+### What AI Helped With
+- **Initial application scaffolding & design**: Planning the layered Express/Prisma/React repository structure, Prisma schema, atomic seat-decrement queries, and initial frontend pages.
+- **Audit & defect resolution**: Fixing Prisma schema formatting (`P1012`), Express v5 `req.params.id` typing (`idParamSchema`), hardcoded JWT fallback removal, `searchSchema` query-parameter edge cases (empty strings, date-only ranges, inverted ranges), transactional booking/cancellation boundaries (`TransactionManager`), broken initial unit-test mocks, `Button` `size` prop typing, `BookingModal` validation/loading/error handling, `BookingsPage`/`AdminPage` accessible confirmation modals, and `AdminPage` local-datetime edit formatting.
+- **Testing & verification**: Writing Supertest HTTP API integration tests (`backend/tests/api.test.ts`), `errorHandler` unit tests (`backend/tests/unit/error-handler.test.ts`), and Vitest/React Testing Library component and flow tests (`frontend/src/test/components.test.tsx`, `frontend/src/test/pages.test.tsx`).
+- **Git workflow & documentation**: Organizing the repository into task-wise commits with AI co-authorship attribution, verifying GitHub Actions CI, and documenting setup and architecture.
+
+### Impact on Workflow & Recorded Caveats
+- Using AI accelerated scaffolding, multi-layer debugging, and test authoring, while manual verification and automated CI runs were required to catch initial broken schemas/tests, stale GitHub sidebar caching, and missing submission artifacts.
+- **Recorded history caveat**: The Git history was organized into task-wise commits from an existing generated codebase rather than authored commit-by-commit in strict Red-Green-Refactor TDD order, and the earlier ChatGPT web conversation (`6b1bf74b-f4b4-83e8-bc32-100696beabb6`) exists only as a partial preview inside the Codex session export and still needs to be exported separately into `prompts/`.
+
+### Personal Reflection (To Be Completed by Author)
+<!-- Shivam: Add your personal reflection here describing in your own words how AI impacted your learning, design decisions, and review process before submitting. -->
+
+## Known Limitations
+
+- JWT authentication uses stateless access tokens without a refresh-token or server-side revocation mechanism; expired tokens clear the stored client session on load.
+- ESLint and Prettier are not configured; code quality is enforced through TypeScript `strict` checks (`noUnusedLocals`, `noUnusedParameters`) and automated test suites.
+- `npm audit` reports upstream transitive advisories (e.g., `tar`, `react-router`, `zod` v3, `vitest`/`vite` dev dependencies) that require major-version upgrades.
+- Running `npm run test:backend` (which includes `tests/integration/booking-concurrency.test.ts`) locally requires a running PostgreSQL test database (such as `docker compose up -d postgres-test`); local integration execution on the Windows authoring host was blocked by missing Docker and unprovisioned local PostgreSQL credentials, and is verified via GitHub Actions CI instead.

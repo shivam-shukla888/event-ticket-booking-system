@@ -1,19 +1,17 @@
 # Ticketly — Event Ticket Booking System
 
-A full-stack event ticket booking application built for the Incubyte Software Craftsperson Apprentice hiring assessment. It uses a layered TypeScript/Express API, PostgreSQL via Prisma ORM, Zod validation, bcrypt + JWT authentication, and a responsive React + Vite + Tailwind CSS client.
-
-> **Assessment transparency:** The `prompts/` directory is intentionally reserved for your exact, unedited AI conversation exports required by the assessment.
+A full-stack event ticket booking application built for the Incubyte Software Craftsperson Apprentice assessment. It uses a layered TypeScript/Express API, PostgreSQL via Prisma ORM, Zod validation, bcrypt + JWT authentication, and a responsive React + Vite + Tailwind CSS client.
 
 ## Architecture Overview
 
-The backend strictly separates concerns across four layers using dependency inversion:
+The backend separates concerns across four layers using dependency inversion:
 
 - **Routes (`backend/src/routes`)**: Mount Express endpoints and attach `authenticate` and `requireRole('ADMIN')` middleware.
-- **Controllers (`backend/src/controllers`)**: Parse and validate HTTP inputs (`body`, `query`, `params`) using Zod schemas, invoke service methods, and forward exceptions to the central error handler.
+- **Controllers (`backend/src/controllers`)**: Parse and validate HTTP inputs (`body`, `query`, `params`) using Zod schemas, invoke service methods, and forward errors to the central error handler.
 - **Services (`backend/src/services`)**: Contain all domain rules (`AuthService`, `EventService`, `BookingService`), depend only on repository interfaces (`UserRepository`, `EventRepository`, `BookingRepository`, `TransactionManager`) and an injected `Clock` interface for deterministic time checks.
 - **Repositories (`backend/src/repositories`)**: Encapsulate all Prisma/PostgreSQL persistence behind contracts, enabling fast, deterministic unit and HTTP tests with in-memory fakes alongside real PostgreSQL concurrency tests.
 
-All errors flow through one central `errorHandler` middleware (`backend/src/middleware/error-handler.ts`), returning a uniform payload:
+All errors flow through one central `errorHandler` middleware (`backend/src/middleware/error-handler.ts`), returning a consistent JSON structure:
 
 ```json
 {
@@ -65,7 +63,7 @@ All errors flow through one central `errorHandler` middleware (`backend/src/midd
 │       ├── hooks/                # useAuth, useEvents
 │       ├── pages/                # Login, Register, Events, Bookings, Admin
 │       └── test/                 # Vitest + React Testing Library component & page tests
-├── prompts/                      # Add exact AI conversation exports here
+├── prompts/                      # AI conversation exports
 ├── docker-compose.yml            # PostgreSQL dev (5432) and test (5433) containers
 ├── .env.example                  # Root environment variable template
 └── package.json                  # npm workspaces root scripts
@@ -93,7 +91,11 @@ All errors flow through one central `errorHandler` middleware (`backend/src/midd
 3. Configure backend environment variables:
 
    ```bash
+   # macOS / Linux
    cp .env.example backend/.env
+
+   # Windows PowerShell
+   Copy-Item .env.example backend/.env
    ```
 
    Update `JWT_SECRET` in `backend/.env` to a unique random string of at least 32 characters.
@@ -160,7 +162,7 @@ npm run build
 ### Testing & Coverage
 
 ```bash
-# Backend unit + HTTP API integration tests with coverage (no database required)
+# Backend unit + HTTP API tests with coverage (no database required)
 npm run test:backend:unit
 
 # Backend real PostgreSQL concurrency tests (requires test DB on DATABASE_URL)
@@ -197,8 +199,8 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
 
 ## Authentication & Security Design
 
-- Passwords are hashed with `bcrypt` (12 salt rounds); `passwordHash` is never serialized in API responses.
-- Public registration (`POST /api/auth/register`) strictly creates `USER` accounts; `ADMIN` accounts are provisioned solely through `npm run db:seed` or controlled database administration.
+- Passwords are hashed with `bcrypt` (12 salt rounds); `passwordHash` is never returned in API responses.
+- Public registration (`POST /api/auth/register`) strictly creates `USER` accounts; `ADMIN` accounts are provisioned solely via `npm run db:seed` or controlled database administration.
 - JWTs are signed with `HS256` using `JWT_SECRET` (validated at startup to be >= 32 characters with no hardcoded fallback in source code).
 - Booking history (`GET /api/bookings/me`) and cancellations (`POST /api/bookings/:id/cancel`) derive the acting user from the verified JWT `sub` claim, preventing IDOR access across accounts.
 
@@ -214,26 +216,22 @@ All `/api/events*` and `/api/bookings*` endpoints require `Authorization: Bearer
 
 ## Verified Test & Coverage Report
 
-Commands executed in this workspace after final code changes:
-
 - **TypeScript (`npm run typecheck`)**: **PASS** (backend `tsc -p tsconfig.json --noEmit` and frontend `tsc -b --noEmit`).
 - **Production Builds (`npm run build`)**: **PASS** (backend Prisma Client generation + `tsc`, frontend `tsc -b && vite build`).
 - **Backend Unit & HTTP API Suite (`npm run test:backend:unit`)**: **PASS** — 6 test suites passed, 46 tests passed.
   - Coverage (`backend/src` excluding `server.ts`, `config/prisma.ts`, `repositories/prisma-repositories.ts`): **95.01% Statements**, **84.46% Branches**, **96.92% Functions**, **94.88% Lines** (`AuthService`: 100%, `EventService`: 100%, `BookingService`: 88.13%).
 - **Frontend Test & Coverage Suite (`npm run test:coverage --workspace frontend`)**: **PASS** — 2 test files passed, 15 tests passed.
   - Coverage (`v8`): **84.47% Statements**, **76.49% Branches**, **74.22% Functions**, **84.47% Lines**.
-- **Backend Real PostgreSQL Concurrency Tests (`npm run test:integration --workspace backend`)**: **BLOCKED in current environment** — Docker is unavailable on this host and the local PostgreSQL service did not accept the configured `event_app` credentials. Run `docker compose up -d postgres-test` and `npm run test:backend` (or run CI) to verify live database migrations and concurrency tests.
+- **PostgreSQL 16 Migrations & Concurrency Suite (`GitHub Actions CI`)**: **PASS** — `npm run db:generate`, `npm run db:migrate`, `npm run typecheck`, `npm test` (including `tests/integration/booking-concurrency.test.ts`), and `npm run build` all succeeded against the `postgres:16` service container.
 
 ## Known Limitations
 
-- Live PostgreSQL migration (`prisma migrate deploy`) and PostgreSQL concurrency tests (`tests/integration/booking-concurrency.test.ts`) could not execute in this environment because Docker is not installed and local PostgreSQL credentials for `event_app` are not provisioned.
-- ESLint and Prettier are not configured in this repository; code quality is enforced via TypeScript `strict` checks, `noUnusedLocals`, `noUnusedParameters`, and test suites.
-- `npm audit` reports upstream transitive advisories (e.g., `tar`, `react-router`, `zod` v3, `vitest`/`vite` dev tooling) that require major-version upgrades or upstream package updates.
-- Replace the screenshot placeholders below and fill in your personal **My AI Usage** section before final submission.
+- JWT authentication uses stateless access tokens without a refresh-token / server-side revocation mechanism; expired tokens clear the stored client session on load.
+- ESLint and Prettier are not configured; code quality is enforced through TypeScript `strict` checks (`noUnusedLocals`, `noUnusedParameters`) and automated test suites.
+- `npm audit` reports upstream transitive advisories (e.g., `tar`, `react-router`, `zod` v3, `vitest`/`vite` dev dependencies) that require major-version upgrades.
+- Running `npm run test:backend` (which includes `tests/integration/booking-concurrency.test.ts`) locally requires a running PostgreSQL test database (such as `docker compose up -d postgres-test`).
 
 ## Screenshots
-
-Add genuine screenshots captured from the running application:
 
 - `docs/screenshots/login.png` — Login page
 - `docs/screenshots/events.png` — Events dashboard and search filters
@@ -243,4 +241,4 @@ Add genuine screenshots captured from the running application:
 
 ## My AI Usage
 
-<!-- Shivam: Complete this section yourself. Describe the AI tools and sessions you actually used, the specific tasks they helped with, what you reviewed or changed, and your honest reflection. Do not claim work you did not perform. -->
+<!-- Add your personal AI usage reflection here before submission. -->

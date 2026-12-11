@@ -1,0 +1,21 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
+    "test:backend": "npm run test --workspace backend",
+    "test:backend:unit": "npm run test:unit --workspace backend",
+    "test:frontend": "npm run test --workspace frontend",
+    "test": "npm run test:backend && npm run test:frontend",
+    "db:generate": "npm run prisma:generate --workspace backend",
+    "db:migrate": "npm run prisma:deploy --workspace backend",
+    "db:seed": "npm run seed --workspace backend"
+  }
+}

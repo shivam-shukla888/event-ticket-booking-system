@@ -253,7 +253,7 @@ Captured from the running Vite + React UI (`http://localhost:5173`) backed by th
 ## My AI Usage
 
 ### Tools Used
-- **ChatGPT / ChatGPT Codex** (initial planning/code-generation conversation `6b1bf74b-f4b4-83e8-bc32-100696beabb6`, `"Plan repository setup"`, and Codex Desktop session recorded in `prompts/codex-session-01a26597-da02-7590-9b44-752855f5e2d7.jsonl`)
+- **ChatGPT / ChatGPT Codex** (initial planning/code-generation conversation `6b1bf74b-f4b4-83e8-bc32-100696beabb6`, `"Plan repository setup"`, with the complete available text history saved in `prompts/chatgpt-session-6b1bf74b-f4b4-83e8-bc32-100696beabb6.json`, plus the Codex Desktop session in `prompts/codex-session-01a26597-da02-7590-9b44-752855f5e2d7.jsonl`; the thread reader exposed attachment references but not the image/PDF contents)
 - **Google Antigravity (Gemini)** (workspace audit, debugging, refactoring, test expansion, Git commit organization, and screenshot capture recorded in `prompts/antigravity-session-1d672937-439c-442f-a8eb-0e47623abc0b.jsonl` and `prompts/antigravity-browser-subagent-08b4523b-33ea-4170-81d5-d83889e5f5d9.jsonl`)
 
 ### What AI Helped With
@@ -264,10 +264,12 @@ Captured from the running Vite + React UI (`http://localhost:5173`) backed by th
 
 ### Impact on Workflow & Recorded Caveats
 - Using AI accelerated scaffolding, multi-layer debugging, and test authoring, while manual verification and automated CI runs were required to catch initial broken schemas/tests, stale GitHub sidebar caching, and missing submission artifacts.
-- **Recorded history caveat**: The Git history was organized into task-wise commits from an existing generated codebase rather than authored commit-by-commit in strict Red-Green-Refactor TDD order, and the earlier ChatGPT web conversation (`6b1bf74b-f4b4-83e8-bc32-100696beabb6`) exists only as a partial preview inside the Codex session export and still needs to be exported separately into `prompts/`.
+- **Recorded history caveat**: The Git history was organized into task-wise commits from an already-generated codebase rather than authored commit-by-commit in strict Red-Green-Refactor order. This cannot be repaired retroactively without misrepresenting when tests were written. The complete available text history from the connected ChatGPT thread reader is stored in `prompts/chatgpt-session-6b1bf74b-f4b4-83e8-bc32-100696beabb6.json`; its two image and one PDF attachments appear as references because their binary contents were not included in the history response.
+- **Fresh-repository timestamp check**: The assessment PDF was attached to the original ChatGPT project conversation at 2026-12-11 18:44:52 IST; the initial repository commit is timestamped 2026-12-11 20:06:45 IST, after the assessment was present in that conversation.
 
-### Personal Reflection (To Be Completed by Author)
-<!-- Shivam: Add your personal reflection here describing in your own words how AI impacted your learning, design decisions, and review process before submitting. -->
+### Personal Reflection
+
+I used ChatGPT/Codex and Antigravity (Gemini) throughout this project to plan the architecture, generate and refine implementation code, troubleshoot issues, expand tests, and prepare documentation. The tools helped me build and iterate quickly, but I still needed to review the changes and verify them with tests, builds, and GitHub Actions; early generated code and tests needed correction. My main takeaway is to treat AI output as a draft that needs careful review and evidence-based verification. The repository history was organized after code generation, so it does not demonstrate strict tests-first Red-Green-Refactor work; I will use that sequence explicitly in future development.
 
 ## Known Limitations
 
